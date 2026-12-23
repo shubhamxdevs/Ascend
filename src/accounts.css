@@ -1,0 +1,334 @@
+.entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100svh;
+  background: white;
+  color: #232322;
+  padding: 18px;
+}
+.postcard {
+  border-radius: 26px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(145deg, #fff4e4, #ffdfb9 65%, #ffd7aa);
+  padding: clamp(30px, 4vw, 78px);
+}
+.auth-logo {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 31px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+.postcard-copy {
+  position: relative;
+  padding: clamp(65px, 11vh, 195px) 0 230px;
+}
+.postcard-copy h2 {
+  font-size: clamp(42px, 4.1vw, 77px);
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+  color: #34251e;
+  font-weight: 750;
+}
+.postcard-copy p {
+  font-size: clamp(16px, 1.26vw, 20px);
+  margin-top: 23px;
+  color: #6b4c3f;
+  max-width: 355px;
+  line-height: 1.57;
+}
+.postcard .range {
+  position: absolute;
+  top: auto;
+  bottom: 0;
+  left: auto;
+  right: 0;
+  width: 201%;
+  height: 47%;
+  max-height: 590px;
+  min-height: 250px;
+  mask-image: linear-gradient(transparent, #000 19%);
+}
+.entry-side {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: 35px 25px;
+}
+.entry-form {
+  width: min(100%, 400px);
+}
+.entry-form h1 {
+  font-size: clamp(28px, 2.45vw, 38px);
+}
+.entry-form > p {
+  margin-top: 11px;
+  font-size: 15px;
+}
+.entry-form .swap {
+  color: #b6491e;
+  font-weight: 670;
+}
+.entry-form .swap:hover {
+  text-decoration: underline;
+}
+.entry-form .form {
+  margin-top: 32px;
+  gap: 19px;
+}
+.entry-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.entry-field > svg {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  color: #888782;
+  pointer-events: none;
+}
+.entry-field .icon {
+  position: absolute;
+  right: 8px;
+}
+.entry-field input:not([type="checkbox"]) {
+  height: 49px;
+  padding: 10px 43px;
+  border-color: #dcdbd6;
+  border-radius: 11px;
+  font-size: 15px;
+}
+.entry-field input:focus {
+  border-color: #de7344;
+}
+.entry-form .primary {
+  height: 49px;
+  border-radius: 11px;
+  gap: 15px;
+  font-size: 15px;
+}
+.entry-form .check {
+  font-weight: 480;
+  gap: 9px;
+  color: #53514e;
+  align-self: start;
+  cursor: pointer;
+}
+.entry-form .check input {
+  accent-color: #db5f23;
+  width: 16px;
+  height: 16px;
+}
+.entry-form button:disabled,
+.exit-account:disabled {
+  opacity: 0.58;
+  cursor: wait;
+}
+.entry-form p.entry-help {
+  font-size: 14px;
+  line-height: 1.6;
+  border-top: 1px solid var(--border);
+  padding-top: 21px;
+  margin-top: 26px;
+  color: #716e6b;
+}
+.entry-error {
+  font-size: 14px;
+  padding: 11px 15px;
+  background: #fff1e8;
+  color: #a93411;
+  border-radius: 9px;
+}
+.restore {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px dashed #caab97;
+  border-radius: 10px;
+  font-size: 14px;
+  background: #fff9f3;
+  color: #8b452b;
+}
+.restore svg {
+  width: 18px;
+  height: 18px;
+}
+.restore span.muted {
+  font-size: 12px;
+}
+.exit-account {
+  margin: 6px 0 0;
+  font-size: 14px;
+  padding: 9px 14px;
+}
+.signed-in {
+  padding: 20px 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.signed-in strong {
+  display: block;
+}
+.signed-in + .form {
+  padding: 22px 24px;
+}
+.profile small {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.metrics,
+.progress-grid {
+  display: grid;
+  gap: 16px;
+  margin-top: 26px;
+}
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.metrics button {
+  padding: 20px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--muted);
+}
+.metrics button:hover,
+.progress-side button:hover {
+  color: var(--accent);
+}
+.metrics b {
+  font-size: 27px;
+  letter-spacing: -0.045em;
+  display: block;
+  color: var(--fg);
+  margin: 8px 0 1px;
+}
+.metrics button svg {
+  color: var(--accent);
+}
+.metrics button:nth-child(1) svg {
+  color: #259d72;
+}
+.metrics button:nth-child(3) svg {
+  color: #8963d9;
+}
+.metrics button:nth-child(4) svg {
+  color: #428ad6;
+}
+.progress-grid {
+  grid-template-columns: minmax(0, 1.65fr) minmax(245px, 1fr);
+  gap: 22px;
+}
+.progress-tabs {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+.progress-tabs button {
+  padding: 8px 13px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.progress-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--active);
+  font-weight: 650;
+}
+.progress-side .panel {
+  padding: 20px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+.progress-side button {
+  display: block;
+  width: 100%;
+  margin-top: 19px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.progress-side small {
+  white-space: nowrap;
+}
+.progress-side .track span {
+  background: #ef834a;
+}
+.progress-page .practice small {
+  margin-top: 3px;
+}
+.progress-page .practice {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 820px) {
+  .entry {
+    display: block;
+    padding: 0;
+  }
+  .postcard {
+    height: 130px;
+    border-radius: 0;
+    padding: 25px;
+  }
+  .postcard .range {
+    width: 120%;
+    height: 100%;
+    min-height: 0;
+    mask-image: linear-gradient(115deg, transparent 23%, #000 55%);
+  }
+  .postcard-copy {
+    display: none;
+  }
+  .auth-logo {
+    font-size: 26px;
+  }
+  .auth-logo svg {
+    width: 32px;
+  }
+  .entry-side {
+    padding: 32px 24px;
+  }
+  .progress-grid {
+    grid-template-columns: 1fr;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .metrics button {
+    padding: 15px;
+  }
+  .metrics b {
+    font-size: 23px;
+  }
+}
+@media (max-width: 500px) {
+  .entry-field input:not([type="checkbox"]) {
+    font-size: 16px;
+  }
+  .entry-form .form {
+    margin-top: 25px;
+    gap: 16px;
+  }
+  .entry-side {
+    padding: 26px 20px;
+  }
+  .entry-form > p {
+    font-size: 14px;
+  }
+  .progress-tabs button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .restore {
+    font-size: 13px;
+  }
+}
