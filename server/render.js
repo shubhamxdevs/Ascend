@@ -24,7 +24,7 @@ function readOrigin(value) {
 }
 
 const origin = readOrigin(
-  "https://ascend.shubhamvishwakarma.in"
+  "https://ascend-chi-ten.vercel.app"
 );
 const database = process.env.DATABASE_URL?.trim();
 if (!database) throw new Error("Set DATABASE_URL on the API service.");
