@@ -23,8 +23,9 @@ function readOrigin(value) {
   );
 }
 
-const origin = readOrigin(process.env.FRONTEND_URL);
-const database = process.env.DATABASE_URL?.trim();
+const origin = readOrigin(
+  "https://ascend-chi-ten.vercel.app"
+);const database = process.env.DATABASE_URL?.trim();
 if (!database) throw new Error("Set DATABASE_URL on the API service.");
 const port = Number(process.env.PORT || 10000);
 let db;
