@@ -1,20 +1,15 @@
 import {
   ArrowRight,
-  ArrowUpRight,
   Layers,
   CodeXml,
   Network,
   Database,
   Leaf,
-  Clock3,
-  Sparkles,
   ChevronRight,
   Flame,
-  Sun,
 } from "lucide-react";
 import type { State, Lesson } from "./storage";
 import { dateKey, shift } from "./model.js";
-import { Range } from "./Range";
 export const design: Record<string, [typeof Layers, string]> = {
   dev: [CodeXml, "violet"],
   dsa: [Network, "green"],
@@ -95,7 +90,7 @@ type Props = {
 };
 export function Home({ data: s, today, due, navigate, open, add }: Props) {
   const { lessons, subjects, marks } = s;
-  const hour = new Date().getHours();
+  
   const recent = lessons
     .filter((l) => marks[l.id]?.seen && !marks[l.id].done)
     .sort((a, b) => marks[b.id].seen! - marks[a.id].seen!);
@@ -103,10 +98,10 @@ export function Home({ data: s, today, due, navigate, open, add }: Props) {
   const feature =
     due[0] ||
     recent[0] ||
-    unseen.find((l) => l.id === "closures") ||
+    
     unseen[0] ||
     lessons[0];
-  const owner = subjects.find((x) => x.id === feature?.subject);
+  
   const suggestions = subjects
     .map((sub) =>
       lessons.find(
@@ -118,87 +113,11 @@ export function Home({ data: s, today, due, navigate, open, add }: Props) {
     .slice(0, 4);
   return (
     <>
-      <h1 className="greeting">
-        Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"},{" "}
-        {s.name.split(" ")[0]} <Sun aria-hidden="true" />
-      </h1>
-      {feature ? (
-        <section className="hero">
-          <Range />
-          <div className="hero-text">
-            <div className="eyebrow">
-              <Sparkles size={16} fill="currentColor" />
-              {due.length
-                ? "Due for revision"
-                : recent.length
-                  ? "Continue learning"
-                  : "Today’s pick"}
-            </div>
-            <h2>{feature.title}</h2>
-            <div className="meta">
-              {owner?.name}
-              <ChevronRight />
-              {feature.group}
-              <span>·</span>
-              <Clock3 />
-              {minutes(feature)} min
-            </div>
-            <button
-              className="btn primary"
-              onClick={() =>
-                due.length ? navigate("revision/" + feature.id) : open(feature)
-              }
-            >
-              {due.length
-                ? "Start review"
-                : recent.length
-                  ? "Resume lesson"
-                  : "Start lesson"}
-              <ArrowRight />
-            </button>
-          </div>
-        </section>
-      ) : (
-        <button className="btn primary" onClick={() => navigate("all")}>
-          Browse subjects
-        </button>
-      )}
-      <div className="line section-heading">
-        <h2>Your subjects</h2>
-        <button className="back" onClick={() => navigate("all")}>
-          View all topics
-          <ArrowRight />
-        </button>
-      </div>
-      <div className="subjects">
-        {subjects.map((x) => {
-          const set = lessons.filter((t) => t.subject === x.id);
-          const count = set.filter((t) => marks[t.id]?.done).length;
-          const pct = Math.round((100 * count) / (set.length || 1));
-          return (
-            <button
-              key={x.id}
-              className={"subject panel " + (design[x.id]?.[1] || "peach")}
-              onClick={() => navigate(x.id)}
-            >
-              <div className="line">
-                <Badge id={x.id} />
-                <ArrowUpRight className="up" />
-              </div>
-              <h3>{x.name}</h3>
-              <div className="line muted">
-                <span>
-                  {count} / {set.length} topics
-                </span>
-                <span>{pct}%</span>
-              </div>
-              <div className="track">
-                <span style={{ width: pct + "%" }} />
-              </div>
-            </button>
-          );
-        })}
-      </div>
+      <details className="atStudy">
+      <summary>Study activity &amp; practice{due.length ? " · " + due.length + " due" : ""}</summary>
+      {feature && <button className="btn mt-3" onClick={() => due.length ? navigate("revision/" + feature.id) : open(feature)}>
+      {due.length ? "Start review" : recent.length ? "Continue learning" : "Start learning"} <ArrowRight/>
+      </button>}
       <div className="lower">
         <section>
           <div className="line">
@@ -242,6 +161,7 @@ export function Home({ data: s, today, due, navigate, open, add }: Props) {
         </section>
         <Activity data={s} today={today} />
       </div>
+      </details>
     </>
   );
 }

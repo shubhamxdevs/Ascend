@@ -1,3 +1,4 @@
+import {contentRoutes} from "./content.js";
 import {
   randomBytes,
   randomUUID,
@@ -224,6 +225,7 @@ export function accountRoutes(app, db, { secure = false } = {}) {
     req.account = account;
     next();
   });
+  contentRoutes(app, db);
   app.get("/api/auth/me", (req, res) => res.json({ user: req.account }));
   app.get("/api/workspace", async (req, res) => {
     const record = await db.read(req.account.id);

@@ -7,3 +7,6 @@ Ascend.html
 
 .env.*
 !.env.example
+
+.ascend-gallery-backup/
+Ascend-Gallery/

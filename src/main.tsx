@@ -1,3 +1,6 @@
+import { Library, useLibrary } from "./gallery/content";
+import { Admin, Interview } from "./gallery/LibraryUI";
+import { GraduationCap, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -38,8 +41,19 @@ import {
 } from "./storage";
 import { dateKey } from "./model.js";
 
+import { Ops } from "./atelier/DevOps";
+import { Shirt, Heart, Server } from "lucide-react";
+import { Desk } from "./atelier/Desk";
+import { Studio } from "./atelier/Studio";
+import { useStylePrefs } from "./atelier/preferences";
+import "./atelier/studio.css";
+
 const nav = [
   ["home", "Dashboard", LayoutDashboard],
+  ["learn", "Interview prep", GraduationCap],
+  ["style", "Style Studio", Shirt],
+  ["admin", "Content admin", ShieldCheck],
+  ["ops-labs", "DevOps", Server],
   ["progress", "My progress", ChartNoAxesCombined],
   ["all", "All topics", BookOpen],
   ["revision", "Revision", History],
@@ -56,6 +70,13 @@ const help: Record<string, string> = {
 function navigate(route: string) {
   location.hash = route;
   window.scrollTo(0, 0);
+}
+function decodeURIComponentSafe(val: string) {
+  try {
+    return decodeURIComponent(val);
+  } catch {
+    return "";
+  }
 }
 function App() {
   const store = useWorkspace();
@@ -75,7 +96,14 @@ function App() {
         )}
       </div>
     );
-  return <Workspace key="ascend" s={data} store={store} />;
+  return (
+    <Library
+      key={store.user?.id || "preview"}
+      account={store.user?.id || "preview"}
+    >
+      <Workspace s={data} store={store} />
+    </Library>
+  );
 }
 function Workspace({
   s,
@@ -88,11 +116,21 @@ function Workspace({
   const { lessons, subjects, marks } = s;
   const [route, routeTo] = useState(location.hash.slice(1) || "home");
   const [section, id] = route.split("/");
+  const shared = useLibrary();
+  const stylePrefs = useStylePrefs(store.user?.id || "local");
+  const prefs = {
+    ...stylePrefs,
+    picks: stylePrefs.picks.filter((id) =>
+      shared.rows.some((r) => r.id === "product-" + id && !r.hidden),
+    ),
+  };
   const subject = subjects.find((x) => x.id === section);
   const page = subject || nav.some((x) => x[0] === section) ? section : "home";
   const title =
     subject?.name || nav.find((n) => n[0] === page)?.[1] || "Dashboard";
-  const lesson = lessons.find((x) => x.id === id);
+  const lesson = ["style", "learn", "admin"].includes(section)
+    ? undefined
+    : lessons.find((x) => x.id === id);
   const [today, setToday] = useState(dateKey());
   const [mobile, showMobile] = useState(false);
   const [modal, show] = useState("");
@@ -347,19 +385,21 @@ function Workspace({
           </button>
         </div>
         <nav>
-          {nav.map(([key, text, Icon]) => (
-            <button
-              className={page === key ? "active" : ""}
-              onClick={() => go(key)}
-              key={key}
-            >
-              <Icon />
-              {text}
-              {key === "revision" && due.length > 0 && (
-                <span className="counter">{due.length}</span>
-              )}
-            </button>
-          ))}
+          {nav
+            .filter(([k]) => k !== "admin" || shared.admin)
+            .map(([key, text, Icon]) => (
+              <button
+                className={page === key ? "active" : ""}
+                onClick={() => go(key)}
+                key={key}
+              >
+                <Icon />
+                {text}
+                {key === "revision" && due.length > 0 && (
+                  <span className="counter">{due.length}</span>
+                )}
+              </button>
+            ))}
           <div className="line kicker">
             <span>Subjects</span>
             <button
@@ -371,19 +411,21 @@ function Workspace({
               <Plus />
             </button>
           </div>
-          {subjects.map((x) => {
-            const Icon = design[x.id]?.[0] || Layers;
-            return (
-              <button
-                className={page === x.id ? "active" : ""}
-                key={x.id}
-                onClick={() => go(x.id)}
-              >
-                <Icon className={design[x.id]?.[1] || "peach"} />
-                {x.name}
-              </button>
-            );
-          })}
+          {subjects
+            .filter((x) => x.id !== "ops-labs")
+            .map((x) => {
+              const Icon = design[x.id]?.[0] || Layers;
+              return (
+                <button
+                  className={page === x.id ? "active" : ""}
+                  key={x.id}
+                  onClick={() => go(x.id)}
+                >
+                  <Icon className={design[x.id]?.[1] || "peach"} />
+                  {x.name}
+                </button>
+              );
+            })}
         </nav>
         <footer>
           <button onClick={() => change((d) => ({ ...d, dark: !d.dark }))}>
@@ -433,29 +475,48 @@ function Workspace({
             >
               <Menu />
             </button>
-            <button
-              className="search"
-              onClick={() => {
-                search("");
-                show("search");
-              }}
-            >
-              <Search />
-              <span>Search topics, notes...</span>
-              <kbd>Ctrl K</kbd>
-            </button>
-            <div className="date">
-              <CalendarDays />
-              {new Date(today + "T12:00:00").toLocaleDateString("en-US", {
-                weekday: "short",
-                month: "short",
-                day: "numeric",
-              })}
-            </div>
-            <button className="btn primary" onClick={() => editor()}>
-              <Plus />
-              New topic
-            </button>
+            {page === "style" ? (
+              <>
+                <div className="atCrumb">
+                  <button onClick={() => go("home")}>Dashboard</button>
+                  <ChevronRight size={15} />
+                  <strong>Style Studio</strong>
+                </div>
+                <button className="btn" onClick={() => go("style/saved")}>
+                  <Heart /> Favourites
+                  {prefs.favourites.length + prefs.picks.length
+                    ? " (" +
+                      (prefs.favourites.length + prefs.picks.length) +
+                      ")"
+                    : ""}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="search"
+                  onClick={() => {
+                    search("");
+                    show("search");
+                  }}
+                >
+                  <Search />
+                  <span>Search topics, notes...</span>
+                  <kbd>Ctrl K</kbd>
+                </button>
+                <div className="date">
+                  <CalendarDays />
+                  {new Date(today + "T12:00:00").toLocaleDateString("en-US", {
+                    weekday: "short",
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </div>
+                <button className="btn primary" onClick={() => editor()}>
+                  <Plus /> New topic
+                </button>
+              </>
+            )}
           </div>
         </header>
         {error && (
@@ -465,7 +526,26 @@ function Workspace({
           </div>
         )}
         <div className="content">
-          {lesson ? (
+          {shared.status && <p role="alert">{shared.status}</p>}
+          {prefs.error && (
+            <div role="alert" className="warning">
+              Browser storage is unavailable. Pins and outfits will only last
+              until you reload.
+            </div>
+          )}
+          {page === "admin" ? (
+            <Admin />
+          ) : page === "learn" ? (
+            <Interview
+              key={route}
+              account={shared.account}
+              subject={id ? decodeURIComponentSafe(id) : ""}
+            />
+          ) : page === "ops-labs" && !subject ? (
+            <Ops change={change} go={go} />
+          ) : page === "style" ? (
+            <Studio route={route} p={prefs} go={go} />
+          ) : lesson ? (
             <Reader
               key={route}
               topic={lesson}
@@ -488,14 +568,17 @@ function Workspace({
               settings={() => show("settings")}
             />
           ) : page === "home" ? (
-            <Home
-              data={s}
-              today={today}
-              due={due}
-              navigate={go}
-              open={open}
-              add={() => editor()}
-            />
+            <>
+              <Desk s={s} today={today} go={go} p={prefs} />
+              <Home
+                data={s}
+                today={today}
+                due={due}
+                navigate={go}
+                open={open}
+                add={() => editor()}
+              />
+            </>
           ) : (
             <>
               <div className="line flex-wrap">
@@ -523,6 +606,28 @@ function Workspace({
                     " topics completed"
                   : help[page]}
               </p>
+              {(page === "all" || subject) && (
+                <button
+                  className="btn mb-4"
+                  onClick={() =>
+                    go(
+                      "learn" +
+                        (page === "dsa"
+                          ? "/DSA%20patterns"
+                          : page === "dev"
+                            ? "/JavaScript%20%26%20TypeScript"
+                            : page === "cs"
+                              ? "/Core%20CS"
+                              : page === "ops-labs"
+                                ? "/DevOps"
+                                : ""),
+                    )
+                  }
+                >
+                  <GraduationCap />
+                  Review interview theory
+                </button>
+              )}
               {page === "all" && (
                 <div className="flex flex-wrap gap-2 mb-6">
                   {subjects.map((x) => (
@@ -598,6 +703,9 @@ function Workspace({
             <div className="signed-in">
               <span>
                 Signed in as <strong>{store.user.email}</strong>
+                <small style={{ overflowWrap: "anywhere" }}>
+                  Account ID · {store.user.id}
+                </small>
               </span>
               <button
                 className="btn"
